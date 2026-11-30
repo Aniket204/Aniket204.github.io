@@ -87,7 +87,7 @@
 .about--pinned .stg__row:hover .stg__title { color: var(--fg); }
 .stg__detail { display: none; }
 
-/* Static (mobile / reduced motion): every stage shows its detail */
+/* Static (reduced motion / short landscape screens): every stage shows its detail */
 .about--static .stg__title { color: var(--fg); }
 .about--static .stg__idx { color: var(--accent); }
 .about--static .stg__row { cursor: default; padding-bottom: 0.4rem; }
@@ -248,6 +248,53 @@
   .stg__row { grid-template-columns: 2rem 1fr; }
   .stg__line { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
+
+  /* Live phone layout: the stage sticks under the nav while the track scrolls past,
+     the dial tracks the active stage and its card swaps below the dial (as on desktop). */
+  .about--pinned .about__track {
+    --stage-h: calc(100vh - var(--nav-h));
+    height: calc(var(--stage-h) + var(--n) * var(--per) * 1vh);
+  }
+  @supports (height: 100svh) {
+    .about--pinned .about__track {
+      --stage-h: calc(100svh - var(--nav-h));
+      height: calc(var(--stage-h) + var(--n) * var(--per) * 1svh);
+    }
+  }
+  .about--pinned .about__stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: var(--stage-h);
+    align-content: center;
+    gap: 0;
+  }
+  .about--pinned .stg-list { display: none; }
+  .about--pinned .orbit {
+    order: 0;
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.75rem, 2.5vh, 1.5rem);
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .about--pinned .orbit__svg {
+    /* Leave room for the card (min-height below) inside the stuck stage. */
+    width: min(100%, calc(var(--stage-h) - 16rem));
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .about--pinned .orbit__card {
+    position: static;
+    translate: none;
+    width: 100%;
+    min-height: 13rem;
+  }
+  .about--pinned .orbit__card-inner { gap: 0.65rem; }
+  .about--pinned .orbit__title { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+  .about--pinned .orbit__detail { font-size: 0.95rem; max-width: 34ch; }
 }
 @media (max-width: 480px) {
   .about--static .stg__detail { padding-left: 0; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { about, circle, sections, stats } from '../../content/resume';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { MQ } from '../../lib/env';
@@ -13,6 +13,20 @@ const C = 300; // svg centre
 const R = 214; // orbit radius
 const ARC_LEN = 2 * Math.PI * R;
 const pad = (n: number) => String(n).padStart(2, '0');
+const SCROLL_PER_STAGE = 45; // % of viewport height scrolled per stage (both layouts)
+
+/**
+ * Scroll-driven stage (dial + live card) runs when motion is allowed and the
+ * screen is wide (desktop pin) or tall enough to fit the stacked phone layout.
+ * Everything else (reduced motion, landscape phones) gets the static list.
+ */
+const LIVE_MQ = [
+  `${MQ.desktop} and ${MQ.motion}`,
+  `(min-height: 520px) and ${MQ.motion}`,
+].join(', ');
+
+const navHeight = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 60;
 
 function nodePos(i: number, r = R) {
   const a = ((-90 + (i * 360) / N) * Math.PI) / 180;
@@ -112,10 +126,12 @@ function Stats() {
 
 export function About() {
   const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const st = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
-  const pinned = useMediaQuery(`${MQ.desktop} and ${MQ.motion}`);
+  const pinned = useMediaQuery(LIVE_MQ);
+  const desktop = useMediaQuery(MQ.desktop);
 
   useGSAP(
     () => {
@@ -138,14 +154,23 @@ export function About() {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: stage.current,
-          start: 'top 84px', // just under the nav bar
-          end: `+=${N * 45}%`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
-        },
+        scrollTrigger: desktop
+          ? {
+              trigger: stage.current,
+              start: 'top 84px', // just under the nav bar
+              end: `+=${N * SCROLL_PER_STAGE}%`,
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+            }
+          : {
+              // Phones: the stage is CSS-sticky inside a tall track (smoother than a JS pin
+              // on touch scrolling); progress runs exactly while it is stuck.
+              trigger: track.current,
+              start: () => `top ${navHeight()}px`,
+              end: () => `+=${Math.max(1, track.current!.offsetHeight - stage.current!.offsetHeight)}`,
+              scrub: 0.6,
+            },
         onUpdate: () => {
           const i = Math.min(N - 1, Math.floor(tl.progress() * N));
           setActive((prev) => (prev === i ? prev : i));
@@ -158,10 +183,10 @@ export function About() {
 
       gsap.from('.orbit', {
         scale: 0.9, autoAlpha: 0, duration: 1.4,
-        scrollTrigger: { trigger: stage.current, start: 'top 85%' },
+        scrollTrigger: { trigger: track.current, start: 'top 85%' },
       });
     },
-    { scope: root, dependencies: [pinned], revertOnUpdate: true },
+    { scope: root, dependencies: [pinned, desktop], revertOnUpdate: true },
   );
 
   // Swap animation for the centre card.
@@ -189,35 +214,37 @@ export function About() {
           ))}
         </div>
 
-        <div className="about__stage" ref={stage}>
-          <ol className="stg-list" aria-label="The loop, in seven stages">
-            {circle.map((s, i) => (
-              <li key={s.id} className={`stg${pinned && i === active ? ' is-active' : ''}${pinned && i < active ? ' is-done' : ''}`}>
-                <button type="button" className="stg__row" onClick={() => jump(i)} tabIndex={pinned ? 0 : -1} aria-current={pinned && i === active ? 'step' : undefined}>
-                  <span className="stg__idx">{pad(i + 1)}</span>
-                  <span className="stg__title">{s.title}</span>
-                  <span className="stg__line">{s.line}</span>
-                </button>
-                <div className="stg__detail">
-                  <p>{s.detail}</p>
-                  <span className="tag">→ {s.evidence}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="about__track" ref={track} style={{ '--n': N, '--per': SCROLL_PER_STAGE } as CSSProperties}>
+          <div className="about__stage" ref={stage}>
+            <ol className="stg-list" aria-label="The loop, in seven stages">
+              {circle.map((s, i) => (
+                <li key={s.id} className={`stg${pinned && i === active ? ' is-active' : ''}${pinned && i < active ? ' is-done' : ''}`}>
+                  <button type="button" className="stg__row" onClick={() => jump(i)} tabIndex={pinned ? 0 : -1} aria-current={pinned && i === active ? 'step' : undefined}>
+                    <span className="stg__idx">{pad(i + 1)}</span>
+                    <span className="stg__title">{s.title}</span>
+                    <span className="stg__line">{s.line}</span>
+                  </button>
+                  <div className="stg__detail">
+                    <p>{s.detail}</p>
+                    <span className="tag">→ {s.evidence}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
 
-          <div className="orbit">
-            <Orbit active={pinned ? active : -1} />
-            {pinned && (
-              <div className="orbit__card" aria-live="polite">
-                <div className="orbit__card-inner" key={cur.id}>
-                  <span className="label"><span className="accent">{pad(active + 1)}</span> / {pad(N)} · {cur.line}</span>
-                  <h3 className="orbit__title">{cur.title}</h3>
-                  <p className="orbit__detail">{cur.detail}</p>
-                  <span className="tag">→ {cur.evidence}</span>
+            <div className="orbit">
+              <Orbit active={pinned ? active : -1} />
+              {pinned && (
+                <div className="orbit__card" aria-live="polite">
+                  <div className="orbit__card-inner" key={cur.id}>
+                    <span className="label"><span className="accent">{pad(active + 1)}</span> / {pad(N)} · {cur.line}</span>
+                    <h3 className="orbit__title">{cur.title}</h3>
+                    <p className="orbit__detail">{cur.detail}</p>
+                    <span className="tag">→ {cur.evidence}</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 

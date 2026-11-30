@@ -475,12 +475,37 @@
   color: var(--sl-c);
   border-color: color-mix(in srgb, var(--sl-c) 45%, transparent);
 }
-/* Generic micro-animation */
+/* Default micro-animation: the logo flips once while a shine sweeps across it.
+   (Resting scale matches the flip's end frame, so it settles without a jump.) */
+.sl-chip__icon::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
 .sl-chip:is(:hover, :focus-visible) .sl-ico {
-  transform: rotate(-12deg) scale(1.18);
+  transform: scale(1.1);
+  animation: sl-flip 0.9s var(--ease-out);
+}
+.sl-chip:is(:hover, :focus-visible) .sl-chip__icon::after {
+  animation: sl-shine 0.9s var(--ease-out);
 }
 
-/* Bespoke micro-animations */
+/* Bespoke micro-animations: these keep their own motion and skip the shared shine */
+.sl-chip:is(
+    [data-skill='react'],
+    [data-skill='docker'],
+    [data-skill='springboot'],
+    [data-skill='vue'],
+    [data-skill='cicd'],
+    [data-skill='agile'],
+    [data-skill='microservices'],
+    [data-skill='git']
+  ) .sl-chip__icon::after {
+  content: none;
+}
 .sl-chip[data-skill='react']:is(:hover, :focus-visible) .sl-ico {
   animation: sl-spin 1.6s linear infinite;
 }
@@ -490,31 +515,18 @@
 .sl-chip[data-skill='springboot']:is(:hover, :focus-visible) .sl-ico {
   animation: sl-spring 0.9s var(--ease-out);
 }
-.sl-chip[data-skill='vue']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-flip 0.9s var(--ease-out);
-}
-.sl-chip[data-skill='angular'] .sl-chip__icon::after {
-  content: '';
-  position: absolute;
-  inset: -40%;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
-  transform: translateX(-100%);
-  pointer-events: none;
-}
-.sl-chip[data-skill='angular']:is(:hover, :focus-visible) .sl-chip__icon::after {
-  animation: sl-shine 0.9s var(--ease-out);
-}
+/* Vue: flip only (the default animation, without the shine) */
+/* Angular: shine only */
 .sl-chip[data-skill='angular']:is(:hover, :focus-visible) .sl-ico {
   transform: scale(1.15);
-}
-.sl-chip[data-skill='java']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-tilt 0.9s var(--ease-out);
+  animation: none;
 }
 .sl-chip[data-skill='cicd'] .sl-ico path {
   stroke-dasharray: 4 3;
 }
 .sl-chip[data-skill='cicd']:is(:hover, :focus-visible) .sl-ico {
   transform: scale(1.15);
+  animation: none;
 }
 .sl-chip[data-skill='cicd']:is(:hover, :focus-visible) .sl-ico path {
   animation: sl-dash 0.8s linear infinite;
@@ -550,10 +562,12 @@
 .sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico:not(.sl-ico--branch) {
   opacity: 0;
   transform: scale(0.4) rotate(-45deg);
+  animation: none;
 }
 .sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico--branch {
   opacity: 1;
   transform: none;
+  animation: none;
 }
 .sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico--branch path {
   stroke-dashoffset: 0;
@@ -647,12 +661,6 @@
 }
 @keyframes sl-shine {
   to { transform: translateX(100%); }
-}
-@keyframes sl-tilt {
-  0% { transform: rotate(0deg); }
-  30% { transform: rotate(-14deg) scale(1.15); }
-  60% { transform: rotate(8deg) scale(1.15); }
-  100% { transform: rotate(-4deg) scale(1.15); }
 }
 @keyframes sl-dash {
   to { stroke-dashoffset: -14; }
