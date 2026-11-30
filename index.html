@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Aniket Mehendale — Full-circle Software Engineer · am://</title>
+    <meta name="description" content="Aniket Mehendale — Lead Engineer & full-stack developer in Pune with 6+ years across Java, Spring Boot, React, Angular, Vue and cloud. Building software full circle: spec, design, build, scale, ship." />
+    <meta name="author" content="Aniket Mehendale" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://aniket204.github.io/" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Open Graph / LinkedIn preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="am://" />
+    <meta property="og:title" content="Aniket Mehendale — Full-circle Software Engineer" />
+    <meta property="og:description" content="Lead Engineer · Java · Spring Boot · React · Angular · Vue. From first spec to production, and back again." />
+    <meta property="og:url" content="https://aniket204.github.io/" />
+    <meta property="og:image" content="https://aniket204.github.io/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="am:// — Aniket Mehendale, full-circle software engineer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aniket Mehendale — Full-circle Software Engineer" />
+    <meta name="twitter:description" content="Lead Engineer · Java · Spring Boot · React · Angular · Vue." />
+    <meta name="twitter:image" content="https://aniket204.github.io/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Aniket Mehendale",
+        "jobTitle": "Lead Engineer",
+        "worksFor": { "@type": "Organization", "name": "Nitor Infotech" },
+        "url": "https://aniket204.github.io/",
+        "address": { "@type": "PostalAddress", "addressLocality": "Pune", "addressCountry": "IN" },
+        "alumniOf": "D.Y. Patil College of Engineering, Pune",
+        "knowsAbout": ["Java", "Spring Boot", "React", "Angular", "Vue", "Microservices", "REST APIs", "Azure", "GCP"],
+        "sameAs": ["https://www.linkedin.com/in/aniketmehendale/", "https://github.com/Aniket204"]
+      }
+    </script>
+
+    <!-- Set theme before first paint (no flash) -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('am-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.dataset.theme = t;
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#07080a' : '#f2f1ec');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui; padding: 2rem">
+        Aniket Mehendale — Lead Engineer, full-stack developer (Java, Spring Boot, React, Angular, Vue).
+        <a href="https://www.linkedin.com/in/aniketmehendale/">LinkedIn</a> ·
+        <a href="https://github.com/Aniket204">GitHub</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

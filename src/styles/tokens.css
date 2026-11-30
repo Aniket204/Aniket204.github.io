@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Design tokens — every colour, font and spacing value lives here.
+   Dark = "mission control"; Light = "blueprint paper".
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --fs-hero: clamp(3.4rem, 13.2vw, 15.5rem);
+  --fs-display: clamp(2.4rem, 6.4vw, 6.25rem);
+  --fs-h2: clamp(2rem, 4.6vw, 4.25rem);
+  --fs-h3: clamp(1.2rem, 1.7vw, 1.55rem);
+  --fs-lead: clamp(1.05rem, 1.35vw, 1.3rem);
+  --fs-body: clamp(0.95rem, 1vw, 1.03rem);
+  --fs-small: 0.875rem;
+  --fs-label: 0.6875rem;   /* 11px mono HUD labels */
+  --fs-micro: 0.625rem;    /* 10px */
+
+  --tracking-tight: -0.045em;
+  --tracking-label: 0.08em;
+
+  /* Layout */
+  --max-w: 1440px;
+  --pad-x: clamp(1.25rem, 4vw, 3.5rem);
+  --section-y: clamp(6rem, 15vh, 11rem);
+  --nav-h: 60px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --grid-size: 72px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur: 0.6s;
+
+  /* Layers */
+  --z-bg: 0;
+  --z-content: 1;
+  --z-hud: 40;
+  --z-nav: 50;
+  --z-palette: 80;
+  --z-boot: 90;
+  --z-cursor: 100;
+}
+
+/* ---------- Dark (default) ---------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #07080a;
+  --bg-2: #0c0e11;
+  --bg-3: #12151a;
+  --surface: rgba(18, 21, 26, 0.72);
+  --fg: #eceef1;
+  --fg-2: #a3a9b3;
+  --fg-3: #5d636d;
+  --line: rgba(236, 238, 241, 0.08);
+  --line-2: rgba(236, 238, 241, 0.16);
+  --line-3: rgba(236, 238, 241, 0.32);
+  --accent: #c8ff2e;
+  --accent-soft: rgba(200, 255, 46, 0.14);
+  --accent-glow: rgba(200, 255, 46, 0.35);
+  --on-accent: #07080a;
+  --grid: rgba(236, 238, 241, 0.05);
+  --grain-opacity: 0.07;
+  --shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75);
+  --selection: rgba(200, 255, 46, 0.3);
+}
+
+/* ---------- Light ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f1ec;
+  --bg-2: #eae9e3;
+  --bg-3: #ffffff;
+  --surface: rgba(255, 255, 255, 0.72);
+  --fg: #0c0e12;
+  --fg-2: #4b515c;
+  --fg-3: #8b909a;
+  --line: rgba(12, 14, 18, 0.1);
+  --line-2: rgba(12, 14, 18, 0.18);
+  --line-3: rgba(12, 14, 18, 0.34);
+  --accent: #2b3bff;
+  --accent-soft: rgba(43, 59, 255, 0.1);
+  --accent-glow: rgba(43, 59, 255, 0.28);
+  --on-accent: #ffffff;
+  --grid: rgba(12, 14, 18, 0.055);
+  --grain-opacity: 0.05;
+  --shadow: 0 40px 90px -40px rgba(12, 14, 18, 0.35);
+  --selection: rgba(43, 59, 255, 0.2);
+}

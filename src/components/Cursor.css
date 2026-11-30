@@ -1,0 +1,85 @@
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.cursor.is-hidden {
+  opacity: 0;
+}
+.cursor__dot,
+.cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
+  transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out), margin 0.3s var(--ease-out);
+}
+.cursor__ring {
+  width: 0;
+  height: 0;
+}
+.cursor__ring-inner {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-3);
+  transition:
+    transform 0.45s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+}
+.cursor__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--on-accent);
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.45s var(--ease-out);
+}
+.cursor.is-hover .cursor__ring-inner {
+  transform: scale(1.65);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cursor.is-label .cursor__ring-inner {
+  transform: scale(2.4);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.cursor.is-label .cursor__label {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.cursor.is-label .cursor__dot {
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+.cursor.is-text .cursor__ring-inner {
+  transform: scale(0.4);
+}
+.cursor.is-down .cursor__ring-inner {
+  transform: scale(0.8);
+}
+.cursor.is-hover.is-down .cursor__ring-inner {
+  transform: scale(1.35);
+}

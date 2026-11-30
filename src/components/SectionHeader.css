@@ -1,0 +1,39 @@
+.sh {
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+.sh__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.sh__idx {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--accent);
+}
+.sh__label {
+  color: var(--fg);
+}
+.sh__line {
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+  transform-origin: left;
+}
+.sh__kicker {
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .sh__kicker { display: none; }
+}
+.sh__title {
+  max-width: 18ch;
+  font-size: var(--fs-h2);
+  font-weight: 560;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
