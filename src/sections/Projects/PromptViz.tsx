@@ -85,7 +85,7 @@ export function PromptViz() {
   }, [inView]);
 
   return (
-    <div className="pj-pt" ref={ref} aria-hidden="true">
+    <div className={`pj-pt${inView ? '' : ' is-paused'}`} ref={ref} aria-hidden="true">
       <div className="pj-pt__bar-top">
         <span className="pj-pt__dots"><i /><i /><i /></span>
         <span className="pj-pt__title">prompt-library</span>

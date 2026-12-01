@@ -10,7 +10,9 @@ export function Hud() {
   const cur = sections.find((s) => s.id === active);
 
   useScrollProgress((p) => {
-    if (pct.current) pct.current.textContent = String(Math.round(p * 100)).padStart(3, '0');
+    const v = String(Math.round(p * 100)).padStart(3, '0');
+    // Each write replaces the text node and dirties layout, so skip unchanged values.
+    if (pct.current && pct.current.textContent !== v) pct.current.textContent = v;
   });
 
   return (

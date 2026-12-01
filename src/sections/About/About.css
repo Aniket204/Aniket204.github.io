@@ -174,7 +174,6 @@
   stroke-dasharray: 64 281.6; /* 2 arcs on r=110 (circumference ≈ 691.2) */
   opacity: 0.45;
   transform-origin: 300px 300px;
-  animation: orbit-hud 14s linear infinite;
 }
 .orbit__glyph,
 .orbit__card-glyph {
@@ -313,6 +312,9 @@
   }
   .about--pinned .stg-list { display: none; }
   .about--pinned .orbit__core { display: inline; }
+  /* Animate only where it is shown: an animated SVG node re-lays out the whole dial
+     every frame, even inside display:none. */
+  .about--pinned .orbit__hud { animation: orbit-hud 14s linear infinite; }
   .about--pinned .orbit__card-glyph { display: none; }
   .about--pinned .orbit {
     order: 0;

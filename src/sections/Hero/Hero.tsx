@@ -71,10 +71,13 @@ export function Hero() {
       // Arc progress = intro part (0 → 0.22) + the rest driven by scroll.
       const s = { intro: 0, scroll: 0 };
       const INTRO = 0.22;
+      // svgOrigin once: passing it on every call makes GSAP re-read the computed
+      // transform, which forces a full layout on each scroll frame.
+      gsap.set(orbit, { svgOrigin: '500 500' });
       const apply = () => {
         const p = s.intro + (1 - INTRO) * s.scroll;
         gsap.set(arc, { strokeDashoffset: ARC_LEN * (1 - p) });
-        gsap.set(orbit, { rotation: p * 360, svgOrigin: '500 500' });
+        gsap.set(orbit, { rotation: p * 360 });
       };
 
       if (prefersReducedMotion()) {
@@ -85,8 +88,10 @@ export function Hero() {
       }
       apply();
 
-      // Idle drift of the tick ring.
-      gsap.to('.ring__rot', { rotation: 360, svgOrigin: '500 500', duration: 160, ease: 'none', repeat: -1 });
+      // Idle drift of the tick ring — only while the hero is on screen.
+      const drift = gsap.to('.ring__rot', { rotation: 360, svgOrigin: '500 500', duration: 160, ease: 'none', repeat: -1 });
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? drift.resume() : drift.pause()));
+      io.observe(root.current!);
 
       // Intro — plays once the boot overlay lifts.
       const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
@@ -123,6 +128,7 @@ export function Hero() {
       });
 
       return () => {
+        io.disconnect();
         off();
         mm.revert();
       };

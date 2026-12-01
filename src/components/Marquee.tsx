@@ -34,6 +34,8 @@ export function FocusMarquee() {
           },
           onToggle: (self) => tweens.forEach((t) => (self.isActive ? t.resume() : t.pause())),
         });
+        // onToggle only fires on a change, so start paused if we begin off screen.
+        if (!st.isActive) tweens.forEach((t) => t.pause());
         // Ease back to cruising speed after scrolling stops.
         const settle = () => {
           tweens.forEach((t) => gsap.to(t, { timeScale: dir, duration: 1.2, ease: 'power2.out', overwrite: true }));

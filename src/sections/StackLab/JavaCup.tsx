@@ -37,6 +37,15 @@ export function JavaCup({ hot }: { hot: boolean }) {
     }
   }, [hot]);
 
+  // The steam / ripple loops never stop on their own; hold them while the cup is off screen.
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    const io = new IntersectionObserver(([e]) => svg.classList.toggle('is-off', !e.isIntersecting));
+    io.observe(svg);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <svg ref={ref} className="sl-cup" viewBox="0 0 200 200" aria-hidden="true">
       <g className="sl-cup__steam-g">

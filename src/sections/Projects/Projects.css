@@ -193,7 +193,8 @@
   to { stroke-dashoffset: 0; }
 }
 .pj-dag.is-paused .pj-dag__flow,
-.pj-etl.is-paused .pj-etl__pkt {
+.pj-etl.is-paused .pj-etl__pkt,
+.pj-pt.is-paused .pj-pt__caret {
   animation-play-state: paused;
 }
 .pj-dag__node {
