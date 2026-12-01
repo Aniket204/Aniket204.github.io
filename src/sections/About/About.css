@@ -163,6 +163,49 @@
 .orbit__head { fill: var(--accent); filter: drop-shadow(0 0 10px var(--accent-glow)); }
 .about--static .orbit__head-g { display: none; }
 
+/* Phone-only dial centre: two scanner arcs + a glyph that draws itself per stage.
+   Shown only by the live phone layout (media query below); desktop keeps its card. */
+.orbit__core { display: none; }
+.orbit__hud {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 64 281.6; /* 2 arcs on r=110 (circumference ≈ 691.2) */
+  opacity: 0.45;
+  transform-origin: 300px 300px;
+  animation: orbit-hud 14s linear infinite;
+}
+.orbit__glyph,
+.orbit__card-glyph {
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+/* Desktop: the same glyph, small, heading the centre card */
+.orbit__card-glyph {
+  --glyph-w: 1.7; /* thicker in grid units so it reads at this size */
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+.orbit__glyph path,
+.orbit__card-glyph path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: var(--glyph-w, 1.2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: orbit-draw 0.9s var(--ease-out) forwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+@keyframes orbit-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes orbit-hud {
+  to { transform: rotate(360deg); }
+}
+
 .orbit__card {
   position: absolute;
   left: 50%;
@@ -269,6 +312,8 @@
     gap: 0;
   }
   .about--pinned .stg-list { display: none; }
+  .about--pinned .orbit__core { display: inline; }
+  .about--pinned .orbit__card-glyph { display: none; }
   .about--pinned .orbit {
     order: 0;
     display: grid;

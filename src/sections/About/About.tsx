@@ -28,6 +28,88 @@ const LIVE_MQ = [
 const navHeight = () =>
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 60;
 
+/**
+ * Line glyphs (48×48 grid) for the dial's centre on phones, where the stage card
+ * sits below the dial instead of inside it. Each path draws itself on step change.
+ */
+const GLYPHS: Record<string, string[]> = {
+  // Lab flask
+  discover: [
+    'M19 6h10',
+    'M21 6v11L10.5 36.5A3 3 0 0 0 13.2 41h21.6a3 3 0 0 0 2.7-4.5L27 17V6',
+    'M14.6 29h18.8',
+    'M20 35a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0',
+    'M26.5 33a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  ],
+  // Spec sheet with an AI sparkle
+  specify: [
+    'M28 5H13a3 3 0 0 0-3 3v32a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V15z',
+    'M28 5v10h10',
+    'M16 22h14',
+    'M16 28h11',
+    'M16 34h8',
+    'M33 29.5c.5 2.6 1.9 4 4.5 4.5c-2.6.5-4 1.9-4.5 4.5c-.5-2.6-1.9-4-4.5-4.5c2.6-.5 4-1.9 4.5-4.5z',
+  ],
+  // Vector pen: curve, anchors and a tangent handle
+  design: [
+    'M8 40C8 26 16 24 24 24S40 22 40 8',
+    'M22 22h4v4h-4z',
+    'M14.5 24H22',
+    'M26 24h7.5',
+    'M11.5 24a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0',
+    'M33.5 24a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0',
+    'M6 38h4v4H6z',
+    'M38 6h4v4h-4z',
+  ],
+  // </>
+  build: ['M17 14L7 24l10 10', 'M31 14l10 10-10 10', 'M27 9l-6 30'],
+  // Service mesh around a hub
+  scale: [
+    'M20 24a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+    'M21.1 21.3L12.2 13',
+    'M26.9 21.3L35.8 13',
+    'M21.1 26.7L12.2 35',
+    'M26.9 26.7L35.8 35',
+    'M20 24H8',
+    'M28 24h12',
+    'M7 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    'M35 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    'M7 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    'M35 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    'M4 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+    'M40 24a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  ],
+  // Rocket
+  ship: [
+    'M24 5c6 5 8 12 8 20v8H16v-8c0-8 2-15 8-20z',
+    'M21 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    'M16 26l-5 5v6l5-4',
+    'M32 26l5 5v6l-5-4',
+    'M21 36c0 3 1.5 5 3 7c1.5-2 3-4 3-7',
+  ],
+  // Mentor and mentee, with a growth arrow
+  mentor: [
+    'M13 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+    'M8 40v-4a10 10 0 0 1 20 0v4',
+    'M29 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+    'M30.5 29.3A8 8 0 0 1 41 37v3',
+    'M38 12V5',
+    'M35 8l3-3 3 3',
+  ],
+};
+const GLYPH = 120; // rendered size in dial units (the inner ring is r=150)
+
+/** A stage glyph's paths; each draws itself in turn (CSS: orbit-draw, staggered by --i). */
+function GlyphPaths({ id }: { id: string }) {
+  return (
+    <>
+      {GLYPHS[id]?.map((d, i) => (
+        <path key={i} d={d} pathLength={1} style={{ '--i': i } as CSSProperties} />
+      ))}
+    </>
+  );
+}
+
 function nodePos(i: number, r = R) {
   const a = ((-90 + (i * 360) / N) * Math.PI) / 180;
   return { x: C + r * Math.cos(a), y: C + r * Math.sin(a), cos: Math.cos(a), sin: Math.sin(a) };
@@ -52,6 +134,17 @@ function Orbit({ active }: { active: number }) {
       <circle cx={C} cy={C} r={R} className="orbit__track" />
       <circle cx={C} cy={C} r={R} className="orbit__arc" strokeDasharray={ARC_LEN} strokeDashoffset={ARC_LEN} transform={`rotate(-90 ${C} ${C})`} />
       <circle cx={C} cy={C} r={150} className="orbit__inner" />
+      {/* Phone-only centre (hidden on desktop by CSS): scanner arcs + the active stage's glyph */}
+      {active >= 0 && (
+        <g className="orbit__core">
+          <circle cx={C} cy={C} r={110} className="orbit__hud" />
+          <g transform={`translate(${C - GLYPH / 2} ${C - GLYPH / 2}) scale(${GLYPH / 48})`}>
+            <g className="orbit__glyph" key={circle[active].id}>
+              <GlyphPaths id={circle[active].id} />
+            </g>
+          </g>
+        </g>
+      )}
       {circle.map((s, i) => {
         const p = nodePos(i);
         const l = nodePos(i, R + 30);
@@ -237,6 +330,10 @@ export function About() {
               {pinned && (
                 <div className="orbit__card" aria-live="polite">
                   <div className="orbit__card-inner" key={cur.id}>
+                    {/* Desktop only: on phones the glyph sits in the dial's centre instead */}
+                    <svg className="orbit__card-glyph" viewBox="0 0 48 48" aria-hidden="true">
+                      <GlyphPaths id={cur.id} />
+                    </svg>
                     <span className="label"><span className="accent">{pad(active + 1)}</span> / {pad(N)} · {cur.line}</span>
                     <h3 className="orbit__title">{cur.title}</h3>
                     <p className="orbit__detail">{cur.detail}</p>
