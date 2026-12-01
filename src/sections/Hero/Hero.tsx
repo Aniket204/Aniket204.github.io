@@ -99,6 +99,8 @@ export function Hero() {
       // Build log: lists the current set and ticks each word off as it rolls past.
       const logSet = root.current!.querySelector<HTMLElement>('.hero__log-set')!;
       const logList = root.current!.querySelector<HTMLElement>('.hero__log-list')!;
+      // Matches the CSS breakpoint that hides the log: no updates or tweens while it's hidden.
+      const logVisible = window.matchMedia('(min-width: 1100px)');
       let shownSet = -1;
       const renderLog = (i: number) => {
         const { set, step } = STEPS[i];
@@ -174,7 +176,7 @@ export function Hero() {
             at = (at + 1) % SEQUENCE.length;
             fillWord(word, SEQUENCE[at]);
             fit();
-            if (renderLog(at)) gsap.fromTo(logList.children, { autoAlpha: 0, x: 8 }, { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' });
+            if (logVisible.matches && renderLog(at)) gsap.fromTo(logList.children, { autoAlpha: 0, x: 8 }, { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' });
             gsap.fromTo(word.children, { yPercent: 118 }, { yPercent: 0, duration: 0.9, stagger: 0.022, ease: 'expo.out' });
             if (word.classList.contains('is-loop')) gsap.to(drift, { timeScale: 70, duration: 0.35, ease: 'power2.out', yoyo: true, repeat: 1 });
             schedule();
