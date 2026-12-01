@@ -28,6 +28,17 @@ export const profile = {
     'Full-stack Developer with 6+ years building applications using Java, Spring Boot, React, Angular, Vue, cloud platforms and AI, focused on performance, architecture and delivery.',
   heroLine: 'Full-circle software engineer.',
   heroSub: 'Java · Spring Boot · React · Angular · Vue — from first spec to production, and back again.',
+  /**
+   * Hero headline: "I build ___". The word rolls through one set of layers, lands on
+   * heroLoop, then the next set takes over — so every pass reaches the payoff quickly.
+   */
+  heroVerb: 'I build',
+  heroLayers: [
+    ['backends.', 'frontends.', 'pipelines.'],
+    ['microservices.', 'interfaces.', 'prototypes.'],
+    ['platforms.', 'workflows.', 'tools.'],
+  ],
+  heroLoop: 'the whole loop.',
   focus: ['Performance', 'Architecture', 'Delivery'],
 } as const;
 

@@ -53,9 +53,28 @@ function Ring() {
 const split = (word: string) =>
   word.split('').map((c, i) => (
     <span className="hero__char" key={i}>
-      {c}
+      {c === ' ' ? '\u00a0' : c}
     </span>
   ));
+
+/** Every word the headline shows, in order: each set of layers, then the payoff. */
+const SEQUENCE = profile.heroLayers.flatMap((set) => [...set, profile.heroLoop]);
+/** Where each SEQUENCE entry sits: which set, and which step within it (drives the build log). */
+const STEPS = profile.heroLayers.flatMap((set, s) => [...set, profile.heroLoop].map((_, step) => ({ set: s, step })));
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Swap the rolling word's letters (built here, so React never owns them). */
+function fillWord(el: HTMLElement, text: string) {
+  el.replaceChildren(
+    ...text.split('').map((c) => {
+      const s = document.createElement('span');
+      s.className = 'hero__char';
+      s.textContent = c === ' ' ? '\u00a0' : c;
+      return s;
+    }),
+  );
+  el.classList.toggle('is-loop', text === profile.heroLoop);
+}
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -66,6 +85,50 @@ export function Hero() {
 
   useGSAP(
     () => {
+      const name = root.current!.querySelector<HTMLElement>('.hero__name')!;
+      const verb = name.querySelector<HTMLElement>('.hero__line--1')!;
+      const line = name.querySelector<HTMLElement>('.hero__line--2')!;
+      const word = line.querySelector<HTMLElement>('.hero__word')!;
+      // Indent the rolling word so it starts under the verb's last word ("build"),
+      // sliding left only when a long word would not fit.
+      const anchor = verb.children[profile.heroVerb.lastIndexOf(' ') + 1] as HTMLElement;
+      const fit = () => {
+        const room = name.clientWidth - word.offsetWidth;
+        line.style.setProperty('--indent', `${Math.max(0, Math.min(anchor.offsetLeft, room)).toFixed(1)}px`);
+      };
+      // Build log: lists the current set and ticks each word off as it rolls past.
+      const logSet = root.current!.querySelector<HTMLElement>('.hero__log-set')!;
+      const logList = root.current!.querySelector<HTMLElement>('.hero__log-list')!;
+      let shownSet = -1;
+      const renderLog = (i: number) => {
+        const { set, step } = STEPS[i];
+        const fresh = set !== shownSet;
+        if (fresh) {
+          shownSet = set;
+          logSet.textContent = `${pad(set + 1)} / ${pad(profile.heroLayers.length)}`;
+          logList.replaceChildren(
+            ...[...profile.heroLayers[set], profile.heroLoop].map((w) => {
+              const li = document.createElement('li');
+              li.textContent = w.replace(/\.$/, '');
+              return li;
+            }),
+          );
+        }
+        Array.from(logList.children as HTMLCollectionOf<HTMLElement>).forEach((li, k) => {
+          li.dataset.state = k < step ? 'done' : k === step ? 'live' : 'todo';
+        });
+        logList.style.setProperty('--log-p', String((step + 1) / logList.children.length));
+        return fresh;
+      };
+
+      const first = prefersReducedMotion() ? profile.heroLayers[0].length : 0;
+      fillWord(word, SEQUENCE[first]);
+      renderLog(first);
+      fit();
+      const ro = new ResizeObserver(fit);
+      ro.observe(name);
+      document.fonts?.ready.then(fit);
+
       const arc = root.current!.querySelector<SVGCircleElement>('.ring__arc')!;
       const orbit = root.current!.querySelector<SVGGElement>('.ring__orbit')!;
       // Arc progress = intro part (0 → 0.22) + the rest driven by scroll.
@@ -84,17 +147,50 @@ export function Hero() {
         s.intro = INTRO;
         s.scroll = 1;
         apply();
-        return;
+        return () => ro.disconnect();
       }
       apply();
 
       // Idle drift of the tick ring — only while the hero is on screen.
       const drift = gsap.to('.ring__rot', { rotation: 360, svgOrigin: '500 500', duration: 160, ease: 'none', repeat: -1 });
-      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? drift.resume() : drift.pause()));
+
+      // Rolling word: layers roll past, then the payoff holds while the compass spins up.
+      let at = 0;
+      let tick: gsap.core.Tween | null = null;
+      let onScreen = true;
+      let live = true;
+      const schedule = () => {
+        if (!live) return;
+        tick = gsap.delayedCall(word.classList.contains('is-loop') ? 3.4 : 1.25, roll);
+        if (!onScreen) tick.pause();
+      };
+      const roll = () => {
+        gsap.to(word.children, {
+          yPercent: -118,
+          duration: 0.42,
+          stagger: 0.016,
+          ease: 'power3.in',
+          onComplete: () => {
+            at = (at + 1) % SEQUENCE.length;
+            fillWord(word, SEQUENCE[at]);
+            fit();
+            if (renderLog(at)) gsap.fromTo(logList.children, { autoAlpha: 0, x: 8 }, { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' });
+            gsap.fromTo(word.children, { yPercent: 118 }, { yPercent: 0, duration: 0.9, stagger: 0.022, ease: 'expo.out' });
+            if (word.classList.contains('is-loop')) gsap.to(drift, { timeScale: 70, duration: 0.35, ease: 'power2.out', yoyo: true, repeat: 1 });
+            schedule();
+          },
+        });
+      };
+
+      const io = new IntersectionObserver(([e]) => {
+        onScreen = e.isIntersecting;
+        if (onScreen) { drift.resume(); tick?.resume(); }
+        else { drift.pause(); tick?.pause(); }
+      });
       io.observe(root.current!);
 
       // Intro — plays once the boot overlay lifts.
-      const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+      const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: schedule });
       intro
         .from('.hero__char', { yPercent: 118, duration: 1.4, stagger: 0.035 }, 0)
         .from('.hero__ring-in', { scale: 0.82, autoAlpha: 0, duration: 1.8 }, 0)
@@ -118,7 +214,7 @@ export function Hero() {
           },
         });
         tl.to(s, { scroll: 1, duration: 0.45, onUpdate: apply }, 0)
-          .to('.hero__top, .hero__intro, .hero__bottom', { autoAlpha: 0, y: -40, duration: 0.16, ease: 'power2.in' }, 0)
+          .to('.hero__top, .hero__hi, .hero__log, .hero__intro, .hero__bottom', { autoAlpha: 0, y: -40, duration: 0.16, ease: 'power2.in' }, 0)
           .to('.hero__line--1', { xPercent: -30, yPercent: -95, scale: 1.45, autoAlpha: 0, duration: 0.42, ease: 'power2.in' }, 0.06)
           .to('.hero__line--2', { xPercent: 30, yPercent: 95, scale: 1.45, autoAlpha: 0, duration: 0.42, ease: 'power2.in' }, 0.06)
           .fromTo('.hero__core', { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.18, ease: 'power2.out', immediateRender: false }, 0.3)
@@ -129,6 +225,9 @@ export function Hero() {
 
       return () => {
         io.disconnect();
+        ro.disconnect();
+        live = false;
+        tick?.kill();
         off();
         mm.revert();
       };
@@ -165,10 +264,27 @@ export function Hero() {
           </span>
         </div>
 
-        <h1 className="hero__name" aria-label={profile.name}>
-          <span className="hero__line hero__line--1" aria-hidden="true">{split(profile.first)}</span>
-          <span className="hero__line hero__line--2" aria-hidden="true">{split(profile.last)}</span>
-        </h1>
+        <div className="hero__head">
+          <h1 className="hero__hi">
+            <span data-hero-in>
+              Hi, I’m <strong>{profile.name}</strong> —
+            </span>
+          </h1>
+          <p className="hero__name">
+            <span className="sr-only">{`${profile.heroVerb} ${profile.heroLoop}`}</span>
+            <span className="hero__line hero__line--1" aria-hidden="true">{split(profile.heroVerb)}</span>
+            <span className="hero__line hero__line--2" aria-hidden="true">
+              <span className="hero__word" />
+            </span>
+          </p>
+          <div className="hero__log label" aria-hidden="true">
+            <div className="hero__log-head" data-hero-in>
+              <span>Build log</span>
+              <span className="hero__log-set" />
+            </div>
+            <ol className="hero__log-list" data-hero-in />
+          </div>
+        </div>
 
         <div className="hero__intro">
           <p className="hero__lead" data-hero-in>
