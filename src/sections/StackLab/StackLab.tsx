@@ -10,7 +10,7 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { Icon } from '../../components/Icon';
 import { Scramble } from '../../components/Scramble';
 import { JavaCup } from './JavaCup';
-import { Sparks } from './sparks';
+import { Sparks, type BurstOptions } from './sparks';
 import { startThrow, type ThrowHandle } from './throwMode';
 import { cssVar, readableBrand } from './color';
 import './StackLab.css';
@@ -23,19 +23,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 type Mode = 'off' | 'loading' | 'on';
 
-/** Icon slot with bespoke extras (Git draws a branch on hover). */
+/** Featured card ping: around the cup art, slightly stronger, no hover lift. */
+const JAVA_PING: BurstOptions = { power: 1.3, radius: 14 };
+
+/**
+ * Hover animation for each chip's icon (styled in StackLab.css by data-fx).
+ * Circular marks spin; everything else was shuffled once and split evenly
+ * between a single flip and a shine sweep. Skills missing here flip.
+ */
+type ChipFx = 'spin' | 'flip' | 'shine';
+const CHIP_FX: Record<string, ChipFx> = {
+  react: 'spin', redux: 'spin', quasar: 'spin', agile: 'spin',
+  vue: 'flip', javascript: 'flip', typescript: 'flip', css: 'flip', rest: 'flip', maven: 'flip', gradle: 'flip',
+  azure: 'flip', gcp: 'flip', harness: 'flip', git: 'flip', cicd: 'flip', uiux: 'flip',
+  angular: 'shine', html: 'shine', mui: 'shine', jest: 'shine', java: 'shine', springboot: 'shine',
+  microservices: 'shine', postgresql: 'shine', mysql: 'shine', junit: 'shine', copilot: 'shine', docker: 'shine', dsa: 'shine',
+};
+
 function ChipIcon({ id }: { id: string }) {
   return (
     <span className="sl-chip__icon" aria-hidden="true">
       <Icon name={id} size={16} className="sl-ico" />
-      {id === 'git' && (
-        <svg className="sl-ico sl-ico--branch" viewBox="0 0 24 24" width="16" height="16">
-          <path d="M7 3.5v17" />
-          <path d="M7 15.5c0-6 10-4 10-10" />
-          <circle cx="7" cy="20.5" r="2" />
-          <circle cx="17" cy="5" r="2" />
-        </svg>
-      )}
     </span>
   );
 }
@@ -78,21 +86,16 @@ export function StackLab() {
     };
   }, [reduced]);
 
+  /** Ping around `el`. Defaults suit a chip: a pill that lifts 5px on hover. */
   const fire = useCallback(
-    (id: string, el: Element, power = 1) => {
+    (id: string, el: Element, opts: BurstOptions = { lift: 5 }) => {
       const s = sparks.current;
       if (!s || modeRef.current !== 'off') return;
       const now = performance.now();
       if (now - (lastBurst.current.get(id) ?? 0) < 450) return;
       lastBurst.current.set(id, now);
-      const r = el.getBoundingClientRect();
       const accent = cssVar('--accent');
-      const c = brand[id] ?? accent;
-      s.burst(r.left + r.width / 2, r.top + r.height / 2, [c, accent, cssVar('--fg-2'), c], {
-        iconId: id,
-        power,
-        count: Math.round(14 * power),
-      });
+      s.burst(el.getBoundingClientRect(), brand[id] ?? accent, accent, opts);
     },
     [brand],
   );
@@ -235,14 +238,14 @@ export function StackLab() {
                 if (e.pointerType !== 'mouse') return;
                 setJavaHot(true);
                 setActiveId('java');
-                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, 1.5);
+                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, JAVA_PING);
               }}
               onPointerLeave={(e) => { if (e.pointerType === 'mouse') setJavaHot(false); }}
               onPointerUp={(e) => {
                 if (e.pointerType === 'mouse') return; // touch / pen: tap toggles
                 setJavaHot((h) => !h);
                 setActiveId('java');
-                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, 1.5);
+                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, JAVA_PING);
               }}
             >
               <header className="sl-java__head">
@@ -349,6 +352,7 @@ export function StackLab() {
                             type="button"
                             className={`sl-chip${activeId === s.id ? ' is-active' : ''}`}
                             data-skill={s.id}
+                            data-fx={CHIP_FX[s.id] ?? 'flip'}
                             style={tint(s.id)}
                             aria-controls="sl-readout"
                             data-cursor={throwing ? 'drag' : undefined}

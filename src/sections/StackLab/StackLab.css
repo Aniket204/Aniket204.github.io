@@ -475,105 +475,35 @@
   color: var(--sl-c);
   border-color: color-mix(in srgb, var(--sl-c) 45%, transparent);
 }
-/* Default micro-animation: the logo flips once while a shine sweeps across it.
-   (Resting scale matches the flip's end frame, so it settles without a jump.) */
-.sl-chip__icon::after {
+/* Icon micro-animations. Each chip's data-fx is set in StackLab.tsx (CHIP_FX):
+   circular marks spin; the rest are split evenly between a flip and a shine. */
+.sl-chip {
+  --sl-shine: rgba(255, 255, 255, 0.75);
+}
+[data-theme='light'] .sl-chip {
+  --sl-shine: color-mix(in srgb, var(--sl-c) 45%, transparent);
+}
+.sl-chip[data-fx='shine'] .sl-chip__icon::after {
   content: '';
   position: absolute;
   inset: -40%;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
+  background: linear-gradient(115deg, transparent 40%, var(--sl-shine) 50%, transparent 60%);
   transform: translateX(-100%);
   pointer-events: none;
 }
-.sl-chip:is(:hover, :focus-visible) .sl-ico {
+.sl-chip[data-fx='shine']:is(:hover, :focus-visible) .sl-chip__icon::after {
+  animation: sl-shine 0.9s var(--ease-out);
+}
+.sl-chip[data-fx='shine']:is(:hover, :focus-visible) .sl-ico {
+  transform: scale(1.15);
+}
+/* Resting scale matches the flip's end frame, so it settles without a jump. */
+.sl-chip[data-fx='flip']:is(:hover, :focus-visible) .sl-ico {
   transform: scale(1.1);
   animation: sl-flip 0.9s var(--ease-out);
 }
-.sl-chip:is(:hover, :focus-visible) .sl-chip__icon::after {
-  animation: sl-shine 0.9s var(--ease-out);
-}
-
-/* Bespoke micro-animations: these keep their own motion and skip the shared shine */
-.sl-chip:is(
-    [data-skill='react'],
-    [data-skill='docker'],
-    [data-skill='springboot'],
-    [data-skill='vue'],
-    [data-skill='cicd'],
-    [data-skill='agile'],
-    [data-skill='microservices'],
-    [data-skill='git']
-  ) .sl-chip__icon::after {
-  content: none;
-}
-.sl-chip[data-skill='react']:is(:hover, :focus-visible) .sl-ico {
+.sl-chip[data-fx='spin']:is(:hover, :focus-visible) .sl-ico {
   animation: sl-spin 1.6s linear infinite;
-}
-.sl-chip[data-skill='docker']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-bob 1.1s ease-in-out infinite;
-}
-.sl-chip[data-skill='springboot']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-spring 0.9s var(--ease-out);
-}
-/* Vue: flip only (the default animation, without the shine) */
-/* Angular: shine only */
-.sl-chip[data-skill='angular']:is(:hover, :focus-visible) .sl-ico {
-  transform: scale(1.15);
-  animation: none;
-}
-.sl-chip[data-skill='cicd'] .sl-ico path {
-  stroke-dasharray: 4 3;
-}
-.sl-chip[data-skill='cicd']:is(:hover, :focus-visible) .sl-ico {
-  transform: scale(1.15);
-  animation: none;
-}
-.sl-chip[data-skill='cicd']:is(:hover, :focus-visible) .sl-ico path {
-  animation: sl-dash 0.8s linear infinite;
-}
-.sl-chip[data-skill='agile']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-cycle 0.9s var(--ease-out);
-}
-.sl-chip[data-skill='microservices']:is(:hover, :focus-visible) .sl-ico {
-  animation: sl-pulse 0.9s ease-in-out infinite;
-}
-
-/* Git: the brand glyph steps aside and a branch draws itself */
-.sl-ico--branch {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  opacity: 0;
-}
-.sl-ico--branch path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-  transition: stroke-dashoffset 0.6s var(--ease-out) 0.1s;
-}
-.sl-ico--branch circle {
-  fill: currentColor;
-  stroke: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0);
-  transition: transform 0.4s var(--ease-out) 0.45s;
-}
-.sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico:not(.sl-ico--branch) {
-  opacity: 0;
-  transform: scale(0.4) rotate(-45deg);
-  animation: none;
-}
-.sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico--branch {
-  opacity: 1;
-  transform: none;
-  animation: none;
-}
-.sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico--branch path {
-  stroke-dashoffset: 0;
-}
-.sl-chip[data-skill='git']:is(:hover, :focus-visible) .sl-ico--branch circle {
-  transform: scale(1);
 }
 
 /* ---------- Throw mode ---------- */
@@ -644,34 +574,12 @@
   from { transform: rotate(0deg) scale(1.15); }
   to { transform: rotate(360deg) scale(1.15); }
 }
-@keyframes sl-bob {
-  0%, 100% { transform: translateY(1.5px) rotate(-5deg) scale(1.1); }
-  50% { transform: translateY(-2.5px) rotate(5deg) scale(1.1); }
-}
-@keyframes sl-spring {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.35) rotate(-10deg); }
-  50% { transform: scale(0.88) rotate(6deg); }
-  70% { transform: scale(1.18) rotate(-3deg); }
-  100% { transform: scale(1.12); }
-}
 @keyframes sl-flip {
   from { transform: perspective(60px) rotateY(0deg) scale(1.1); }
   to { transform: perspective(60px) rotateY(360deg) scale(1.1); }
 }
 @keyframes sl-shine {
   to { transform: translateX(100%); }
-}
-@keyframes sl-dash {
-  to { stroke-dashoffset: -14; }
-}
-@keyframes sl-cycle {
-  from { transform: rotate(0deg) scale(1.1); }
-  to { transform: rotate(360deg) scale(1.1); }
-}
-@keyframes sl-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.22); }
 }
 
 /* ---------- Responsive ---------- */
