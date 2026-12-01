@@ -3,12 +3,14 @@
   padding-block: clamp(3rem, 8vw, 6rem);
   border-block: 1px solid var(--line);
   overflow: hidden;
-  background: var(--bg);
 }
 .mq__row {
   display: flex;
   overflow: hidden;
   white-space: nowrap;
+  /* Words glide in and out at the edges instead of being cut off */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
 .mq__track {
   display: flex;

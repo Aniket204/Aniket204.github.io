@@ -97,7 +97,7 @@ const GLYPHS: Record<string, string[]> = {
     'M35 8l3-3 3 3',
   ],
 };
-const GLYPH = 120; // rendered size in dial units (the inner ring is r=150)
+const GLYPH = 108; // rendered size in dial units (the inner ring is r=150)
 
 /** A stage glyph's paths; each draws itself in turn (CSS: orbit-draw, staggered by --i). */
 function GlyphPaths({ id }: { id: string }) {

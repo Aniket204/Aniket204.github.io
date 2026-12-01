@@ -122,7 +122,7 @@
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  animation: sl-tab-progress 7s linear forwards;
+  animation: sl-tab-progress 4s linear forwards; /* hero auto-rotate interval */
 }
 .sl-insp.is-paused .sl-tab__bar {
   animation-play-state: paused;
