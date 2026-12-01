@@ -30,11 +30,16 @@
   gap: 1rem;
 }
 
-/* ---------- Featured Java tile ---------- */
-.sl-java {
+/* ---------- Inspector: featured hero (Java / React) ↔ live readout ---------- */
+.sl-insp {
+  --sl-c: var(--accent);
+  --sl-shine: rgba(255, 255, 255, 0.6);
   position: relative;
   display: grid;
   gap: 0.7rem;
+  align-content: start;
+  /* Same height for hero and readout so nothing jumps as you hover (art + text block) */
+  min-height: calc(clamp(140px, 15vw, 190px) + clamp(14.6rem, 424px - 12.5vw, 20rem));
   padding: 1.1rem 1.2rem 1.3rem;
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
@@ -44,7 +49,7 @@
   overflow: hidden;
   transition: border-color 0.4s, box-shadow 0.5s var(--ease-out);
 }
-.sl-java::before {
+.sl-insp::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -56,44 +61,209 @@
   mask-image: radial-gradient(circle at 50% 40%, #000, transparent 70%);
   pointer-events: none;
 }
-.sl-java > * {
+.sl-insp > * {
   position: relative;
 }
-.sl-java.is-hot {
+.sl-insp.is-hot {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent-soft), 0 30px 60px -30px var(--accent-glow);
 }
-.sl-java__head {
+/* Readout: the card takes the inspected skill's brand colour */
+.sl-insp.is-readout {
+  border-color: color-mix(in srgb, var(--sl-c) 55%, var(--line-2));
+  background:
+    radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--sl-c) 13%, transparent), transparent 62%),
+    var(--bg-2);
+  box-shadow: 0 30px 60px -34px color-mix(in srgb, var(--sl-c) 55%, transparent);
+}
+.sl-insp__head {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
+  min-height: 28px;
 }
-.sl-java__state {
+.sl-insp__pos {
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Featured switch: ★ Backend / ★ Frontend, with a progress line while auto-rotating */
+.sl-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+}
+.sl-tab {
+  position: relative;
+  height: 24px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  color: var(--fg-3);
+  overflow: hidden;
+  transition: color 0.3s, background-color 0.3s;
+}
+.sl-tab:hover,
+.sl-tab:focus-visible {
+  color: var(--fg);
+}
+.sl-tab[aria-selected='true'] {
+  color: var(--fg);
+  background: var(--accent-soft);
+}
+.sl-tab__bar {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 3px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: sl-tab-progress 7s linear forwards;
+}
+.sl-insp.is-paused .sl-tab__bar {
+  animation-play-state: paused;
+}
+.sl-insp__state {
   color: var(--fg-3);
 }
-.sl-java__state b {
+.sl-insp__state b {
   font-weight: 500;
   color: var(--fg);
 }
-.sl-java.is-hot .sl-java__state b {
+.sl-insp.is-hot .sl-insp__state b {
   color: var(--accent);
 }
-.sl-java__art {
+.sl-insp__body {
+  display: grid;
+  gap: 0.7rem;
+  animation: sl-in 0.5s var(--ease-out);
+}
+.sl-insp__art {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   height: clamp(140px, 15vw, 190px);
 }
-.sl-java__name {
+/* A scan line sweeps the art each time the card changes */
+.sl-insp__art::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sl-c), transparent);
+  opacity: 0;
+  animation: sl-scan 0.8s var(--ease-out);
+  pointer-events: none;
+}
+.sl-insp__name {
   font-size: var(--fs-h3);
   font-weight: 580;
   letter-spacing: -0.03em;
   line-height: 1;
 }
-.sl-java__note {
+.sl-insp__path {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  color: var(--fg-3);
+}
+.sl-insp__note {
   color: var(--fg-2);
   font-size: var(--fs-small);
   line-height: 1.55;
+}
+
+/* Readout art: the skill's logo, large, in a brand-lit dial */
+.sl-insp__logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(104px, 10vw, 128px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sl-c) 55%, transparent);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--sl-c) 18%, transparent), transparent 70%),
+    var(--bg-3);
+  color: var(--sl-c);
+  box-shadow: 0 0 50px -12px color-mix(in srgb, var(--sl-c) 70%, transparent);
+  animation: sl-logo-in 0.6s var(--ease-out);
+}
+.sl-insp__ring {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--sl-c) 45%, transparent);
+  animation: sl-turn 24s linear infinite;
+}
+.sl-insp__logo .sl-ico {
+  transition: none;
+}
+.sl-insp__logo[data-fx='spin'] .sl-ico {
+  animation: sl-turn 8s linear infinite;
+}
+.sl-insp__logo[data-fx='flip'] .sl-ico {
+  animation: sl-flip-lg 1s var(--ease-out) 0.1s both;
+}
+.sl-insp__logo[data-fx='shine']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 40%, var(--sl-shine) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  animation: sl-shine-lg 1.1s var(--ease-out) 0.15s both;
+  pointer-events: none;
+}
+
+/* React atom (featured art) */
+.sl-atom {
+  height: clamp(140px, 15vw, 190px);
+  width: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.sl-atom__orbit {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.8;
+  transition: stroke 0.5s;
+}
+.sl-atom__core,
+.sl-atom__e {
+  fill: var(--accent);
+}
+.sl-atom__e {
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+.sl-atom__halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sl-atom__shadow {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.5;
+}
+.sl-insp.is-hot .sl-atom__orbit {
+  stroke: var(--accent);
+}
+.sl-insp.is-hot .sl-atom__halo {
+  animation: sl-atom-pulse 1.3s ease-out infinite;
 }
 
 /* Coffee cup */
@@ -117,7 +287,7 @@
   animation-duration: 3s;
   opacity: 0.8;
 }
-.sl-java.is-hot .sl-cup__steam {
+.sl-insp.is-hot .sl-cup__steam {
   stroke: var(--accent);
   stroke-width: 3.4;
   stroke-dasharray: none;
@@ -246,24 +416,6 @@
   font-size: var(--fs-micro);
   color: var(--fg-3);
 }
-.sl-readout__idle {
-  display: flex;
-  gap: 0.7rem;
-  align-items: baseline;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--fg-3);
-}
-.sl-blink {
-  flex: none;
-  width: 7px;
-  height: 12px;
-  background: var(--accent);
-  transform: translateY(1px);
-  animation: sl-blink 1.1s steps(1) infinite;
-}
-
 .sl-tags {
   display: flex;
   flex-wrap: wrap;
@@ -480,7 +632,7 @@
 .sl-chip {
   --sl-shine: rgba(255, 255, 255, 0.75);
 }
-[data-theme='light'] .sl-chip {
+[data-theme='light'] :is(.sl-chip, .sl-insp) {
   --sl-shine: color-mix(in srgb, var(--sl-c) 45%, transparent);
 }
 .sl-chip[data-fx='shine'] .sl-chip__icon::after {
@@ -564,15 +716,36 @@
   0%, 100% { transform: scaleX(1); }
   50% { transform: scaleX(0.92); }
 }
-@keyframes sl-blink {
-  50% { opacity: 0; }
-}
 @keyframes sl-in {
   from { opacity: 0; transform: translateY(10px); }
 }
 @keyframes sl-spin {
   from { transform: rotate(0deg) scale(1.15); }
   to { transform: rotate(360deg) scale(1.15); }
+}
+@keyframes sl-tab-progress {
+  to { transform: scaleX(1); }
+}
+@keyframes sl-scan {
+  0% { top: 0; opacity: 0.9; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes sl-logo-in {
+  from { transform: scale(0.85); opacity: 0; }
+}
+@keyframes sl-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes sl-flip-lg {
+  from { transform: perspective(240px) rotateY(0deg); }
+  to { transform: perspective(240px) rotateY(360deg); }
+}
+@keyframes sl-shine-lg {
+  to { background-position: 0 0; }
+}
+@keyframes sl-atom-pulse {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(2); opacity: 0; }
 }
 @keyframes sl-flip {
   from { transform: perspective(60px) rotateY(0deg) scale(1.1); }
@@ -603,7 +776,7 @@
   .sl-side {
     display: contents;
   }
-  .sl-java { order: 0; }
+  .sl-insp { order: 0; }
   .sl-main { order: 1; }
   .sl-readout {
     order: 2;
@@ -616,15 +789,16 @@
     box-shadow: var(--shadow);
     background: color-mix(in srgb, var(--bg-2) 88%, transparent);
   }
-  .sl:not(.has-sel) .sl-readout {
-    display: none;
-  }
   .sl-readout__head { padding-bottom: 0.5rem; align-items: center; }
   .sl-readout__close { display: grid; }
   .sl-readout__icon { width: 38px; height: 38px; }
   .sl-readout__note { font-size: 0.85rem; }
-  .sl-java__art,
-  .sl-cup { height: 150px; }
+  .sl-insp__art,
+  .sl-cup,
+  .sl-atom { height: 150px; }
+  /* Phones only show the heroes: reserve the taller of Java / React so the
+     chips below don't shift when it auto-rotates. */
+  .sl-insp { min-height: calc(150px + clamp(13rem, 342px - 15.5vw, 19rem)); }
   .sl-toolbar__hint { display: none; }
   .sl-toolbar { justify-content: space-between; }
   .sl-chip__inner { height: 40px; font-size: 0.86rem; }

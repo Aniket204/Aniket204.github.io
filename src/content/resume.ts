@@ -162,7 +162,7 @@ export interface Skill {
 
 export const skills: Skill[] = [
   // Frontend
-  { id: 'react', name: 'React', group: 'frontend', note: 'Interactive UIs — from a real-time 3D frontend to a prompt-library app.', usedAt: ['Adloid', 'Bitwise', 'Prompt Engineering Tool'] },
+  { id: 'react', name: 'React', group: 'frontend', featured: true, note: 'My frontend home — interactive UIs, from a real-time 3D frontend to a prompt-library app.', usedAt: ['Adloid', 'Bitwise', 'Prompt Engineering Tool'] },
   { id: 'angular', name: 'Angular', group: 'frontend', note: 'Rule-heavy enterprise UIs and conversion tooling.', usedAt: ['Bitwise', 'ETL Conversion Tool'] },
   { id: 'vue', name: 'Vue', group: 'frontend', note: 'Feature work on a large-scale credit bureau platform.', usedAt: ['Nitor Infotech'] },
   { id: 'javascript', name: 'JavaScript', group: 'frontend', note: 'The language under every frontend I ship.' },

@@ -9,36 +9,24 @@ import { icons } from '../../lib/icons';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Icon } from '../../components/Icon';
 import { Scramble } from '../../components/Scramble';
-import { JavaCup } from './JavaCup';
+import { Inspector } from './Inspector';
+import { chipFx } from './chipFx';
 import { Sparks, type BurstOptions } from './sparks';
 import { startThrow, type ThrowHandle } from './throwMode';
 import { cssVar, readableBrand } from './color';
 import './StackLab.css';
 
 const meta = sections.find((s) => s.id === 'stack')!;
-const java = skills.find((s) => s.featured)!;
 const groupCode = Object.fromEntries(skillGroups.map((g) => [g.id, g.code]));
-const groupLabel = Object.fromEntries(skillGroups.map((g) => [g.id, g.label]));
 const pad = (n: number) => String(n).padStart(2, '0');
 
 type Mode = 'off' | 'loading' | 'on';
 
-/** Featured card ping: around the cup art, slightly stronger, no hover lift. */
-const JAVA_PING: BurstOptions = { power: 1.3, radius: 14 };
+/** Featured hero ping: around the art, slightly stronger, no hover lift. */
+const HERO_PING: BurstOptions = { power: 1.3, radius: 14 };
 
-/**
- * Hover animation for each chip's icon (styled in StackLab.css by data-fx).
- * Circular marks spin; everything else was shuffled once and split evenly
- * between a single flip and a shine sweep. Skills missing here flip.
- */
-type ChipFx = 'spin' | 'flip' | 'shine';
-const CHIP_FX: Record<string, ChipFx> = {
-  react: 'spin', redux: 'spin', quasar: 'spin', agile: 'spin',
-  vue: 'flip', javascript: 'flip', typescript: 'flip', css: 'flip', rest: 'flip', maven: 'flip', gradle: 'flip',
-  azure: 'flip', gcp: 'flip', harness: 'flip', git: 'flip', cicd: 'flip', uiux: 'flip',
-  angular: 'shine', html: 'shine', mui: 'shine', jest: 'shine', java: 'shine', springboot: 'shine',
-  microservices: 'shine', postgresql: 'shine', mysql: 'shine', junit: 'shine', copilot: 'shine', docker: 'shine', dsa: 'shine',
-};
+/** Desktop: how long the inspector keeps a readout after the pointer leaves the chips. */
+const RELEASE_MS = 1000;
 
 function ChipIcon({ id }: { id: string }) {
   return (
@@ -62,7 +50,8 @@ export function StackLab() {
   const reduced = useMediaQuery(MQ.reduced);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mode, setModeState] = useState<Mode>('off');
-  const [javaHot, setJavaHot] = useState(false);
+  const desktop = useMediaQuery(MQ.desktop);
+  const releaseTimer = useRef(0);
 
   const setMode = (m: Mode) => {
     modeRef.current = m;
@@ -130,6 +119,7 @@ export function StackLab() {
       alive.current = false;
       handle.current?.stop(false);
       handle.current = null;
+      window.clearTimeout(releaseTimer.current);
     };
   }, []);
 
@@ -185,7 +175,7 @@ export function StackLab() {
             scrollTrigger: { trigger: g, start: 'top 90%' },
           });
         });
-        gsap.from('.sl-java, .sl-readout, .sl-toolbar', {
+        gsap.from('.sl-insp, .sl-toolbar', {
           autoAlpha: 0,
           y: 30,
           duration: 1.1,
@@ -200,7 +190,18 @@ export function StackLab() {
   );
 
   /* ---------- selection ---------- */
+  // Desktop: the inspector shows a readout while the pointer (or focus) is on the
+  // chips, and drifts back to the featured hero shortly after it leaves.
+  // Phones keep the selection until the bottom readout is closed.
+  const hold = () => window.clearTimeout(releaseTimer.current);
+  const release = () => {
+    if (!desktop) return;
+    hold();
+    releaseTimer.current = window.setTimeout(() => setActiveId(null), RELEASE_MS);
+  };
+
   const select = (s: Skill, el: Element | null, burst: boolean) => {
+    hold();
     setActiveId(s.id);
     if (burst && el) fire(s.id, el);
   };
@@ -230,56 +231,28 @@ export function StackLab() {
 
         <div className="sl-stage">
           <div className="sl-side">
-            {/* Featured: Java */}
-            <article
-              className={`sl-java${javaHot ? ' is-hot' : ''}`}
-              style={tint('java')}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'mouse') return;
-                setJavaHot(true);
-                setActiveId('java');
-                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, JAVA_PING);
-              }}
-              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setJavaHot(false); }}
-              onPointerUp={(e) => {
-                if (e.pointerType === 'mouse') return; // touch / pen: tap toggles
-                setJavaHot((h) => !h);
-                setActiveId('java');
-                fire('java', e.currentTarget.querySelector('.sl-cup') ?? e.currentTarget, JAVA_PING);
-              }}
-            >
-              <header className="sl-java__head">
-                <span className="label"><span className="accent">[★]</span> Featured · {groupLabel[java.group]}</span>
-                <span className="label sl-java__state">steam: <b>{javaHot ? '{ }' : 'idle'}</b></span>
-              </header>
-              <div className="sl-java__art">
-                <JavaCup hot={javaHot} />
-              </div>
-              <h3 className="sl-java__name">{java.name}</h3>
-              <p className="sl-java__note">{java.note}</p>
-              {java.usedAt && (
-                <ul className="sl-tags" aria-label="Used at">
-                  {java.usedAt.map((u) => <li key={u} className="tag">{u}</li>)}
-                </ul>
-              )}
-              <i className="sl-corner sl-corner--tl" aria-hidden="true" />
-              <i className="sl-corner sl-corner--br" aria-hidden="true" />
-            </article>
+            {/* Featured hero (Java / React) that turns into the live readout on desktop */}
+            <Inspector
+              active={desktop ? active : null}
+              brand={brand}
+              reduced={reduced}
+              onPing={(id, el) => fire(id, el, HERO_PING)}
+              onHold={hold}
+              onRelease={release}
+            />
 
-            {/* Live readout */}
-            <aside className="sl-readout" id="sl-readout" aria-live="polite" style={active ? tint(active.id) : undefined}>
-              <div className="sl-readout__head">
-                <span className="label"><span className="accent">[readout]</span></span>
-                <span className="label sl-readout__pos">
-                  {active ? `${groupCode[active.group]} · ${pad(activeIdx + 1)}/${pad(skills.length)}` : `--/${pad(skills.length)}`}
-                </span>
-                {active && (
+            {/* Phones: readout as a sticky bottom panel for the tapped chip */}
+            {!desktop && active && (
+              <aside className="sl-readout" id="sl-readout" aria-live="polite" style={tint(active.id)}>
+                <div className="sl-readout__head">
+                  <span className="label"><span className="accent">[readout]</span></span>
+                  <span className="label sl-readout__pos">
+                    {`${groupCode[active.group]} · ${pad(activeIdx + 1)}/${pad(skills.length)}`}
+                  </span>
                   <button type="button" className="sl-readout__close" aria-label="Close readout" onClick={() => setActiveId(null)}>
                     ×
                   </button>
-                )}
-              </div>
-              {active ? (
+                </div>
                 <div className="sl-readout__body" key={active.id}>
                   <div className="sl-readout__title">
                     <span className="sl-readout__icon" aria-hidden="true"><Icon name={active.id} size={22} /></span>
@@ -300,13 +273,8 @@ export function StackLab() {
                     </div>
                   )}
                 </div>
-              ) : (
-                <p className="sl-readout__idle">
-                  <span className="sl-blink" aria-hidden="true" />
-                  Hover a skill to inspect it — or switch on throw mode and fling them around.
-                </p>
-              )}
-            </aside>
+              </aside>
+            )}
           </div>
 
           <div className="sl-main">
@@ -335,7 +303,11 @@ export function StackLab() {
               </button>
             </div>
 
-            <div className="sl-board" ref={board}>
+            <div
+              className="sl-board"
+              ref={board}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') release(); }}
+            >
               {skillGroups.map((g) => (
                 <div className="sl-group" key={g.id}>
                   <div className="sl-group__meta">
@@ -352,12 +324,13 @@ export function StackLab() {
                             type="button"
                             className={`sl-chip${activeId === s.id ? ' is-active' : ''}`}
                             data-skill={s.id}
-                            data-fx={CHIP_FX[s.id] ?? 'flip'}
+                            data-fx={chipFx(s.id)}
                             style={tint(s.id)}
-                            aria-controls="sl-readout"
+                            aria-controls={desktop ? 'sl-inspector' : 'sl-readout'}
                             data-cursor={throwing ? 'drag' : undefined}
                             onPointerEnter={(e) => { if (e.pointerType === 'mouse') select(s, e.currentTarget, true); }}
                             onFocus={() => select(s, null, false)}
+                            onBlur={(e) => { if (!board.current?.contains(e.relatedTarget as Node | null)) release(); }}
                             onClick={(e) => select(s, e.currentTarget, e.detail > 0 && !throwing)}
                           >
                             <span className="sl-chip__inner">
